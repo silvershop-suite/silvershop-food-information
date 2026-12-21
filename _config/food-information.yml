@@ -2,6 +2,8 @@
 Name: silvershop-food-information
 After:
   - silvershop-core
+  # silvershop/core's extensions, so its Settings > Shop tabs exist before this adds one
+  - silvershop-extensions
 ---
 # Products and variations carry food information; add the extension to your own classes the same way (e.g. a
 # Flavour or Recipe DataObject) and list them in FoodComponents.component_classes to use them as components.

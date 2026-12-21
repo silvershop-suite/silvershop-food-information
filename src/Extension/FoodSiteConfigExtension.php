@@ -8,7 +8,6 @@ use SilverShop\FoodInformation\Service\FoodRules;
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\FieldList;
-use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\TextareaField;
 use SilverStripe\SiteConfig\SiteConfig;
 
@@ -27,9 +26,12 @@ class FoodSiteConfigExtension extends Extension
     protected function updateCMSFields(FieldList $fields): void
     {
         $fields->removeByName(['FoodRulesProfile', 'FoodBusinessOperator']);
-        $tab = 'Root.Shop';
+        // A tab among silvershop/core's shop tabs (or a tab of its own): straight into "Shop" the fields stood under
+        // every one of those tabs.
+        $tab = $fields->fieldByName('Root.Shop.ShopTabs')
+            ? 'Root.Shop.ShopTabs.FoodInformation'
+            : 'Root.FoodInformation';
         $fields->addFieldsToTab($tab, [
-            HeaderField::create('FoodInformationHeader', _t(self::class . '.Header', 'Food information'), 3),
             DropdownField::create('FoodRulesProfile', _t(self::class . '.Profile', 'Allergen and labelling rules'), FoodRules::profileOptions())
                 ->setEmptyString(_t(self::class . '.ProfileDefault', 'Default ({profile})', ['profile' => FoodRules::forProfile('')->getTitle()]))
                 ->setDescription(_t(
@@ -43,5 +45,6 @@ class FoodSiteConfigExtension extends Extension
                     'Shown with the food information. Empty = the legal name and address from the store profile.'
                 )),
         ]);
+        $fields->findOrMakeTab($tab)->setTitle(_t(self::class . '.Header', 'Food information'));
     }
 }

@@ -18,6 +18,7 @@ use SilverShop\Page\Product;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\i18n\i18n;
 use SilverStripe\Model\ArrayData;
+use SilverStripe\SiteConfig\SiteConfig;
 
 class FoodInformationTest extends SapphireTest
 {
@@ -66,6 +67,19 @@ class FoodInformationTest extends SapphireTest
         }
 
         return $out;
+    }
+
+    /**
+     * The settings are a tab under Settings > Shop. They used to go straight into "Shop", below its tabs, so they
+     * showed under every one of them.
+     */
+    public function testSettingsAreATabOfTheirOwnUnderShop(): void
+    {
+        $fields = SiteConfig::current_site_config()->getCMSFields();
+
+        $this->assertNotNull($fields->fieldByName('Root.Shop.ShopTabs.FoodInformation.FoodRulesProfile'));
+        $this->assertNull($fields->fieldByName('Root.Shop.FoodRulesProfile'));
+        $this->assertNull($fields->fieldByName('Root.Shop.FoodInformationHeader'));
     }
 
     public function testCatalogueIsSeededWithGroups(): void
